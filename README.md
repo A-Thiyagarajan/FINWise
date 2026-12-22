@@ -1,1 +1,1 @@
-# FINWise-
+# FINWise
