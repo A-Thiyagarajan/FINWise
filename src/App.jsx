@@ -61,6 +61,15 @@ const safeNum = (val, fallback = 0) => {
   return Number.isFinite(n) ? n : fallback;
 };
 
+const APP_BASE_PATH = import.meta.env.PROD ? import.meta.env.BASE_URL.replace(/\/$/, '') : '';
+const getAppPath = () => {
+  const path = window.location.pathname;
+  if (APP_BASE_PATH && path === APP_BASE_PATH) return '/';
+  if (APP_BASE_PATH && path.startsWith(`${APP_BASE_PATH}/`)) return path.slice(APP_BASE_PATH.length);
+  return path;
+};
+const withAppBase = (path) => `${APP_BASE_PATH}${path}`;
+
 const loadStoredJSON = (key, legacyKey, fallback) => {
   try {
     let stored = localStorage.getItem(key);
@@ -1969,10 +1978,11 @@ const ComparisonStudio = ({ dark }) => {
 
 export default function App() {
   const [dark, setDark] = useState(false);
-  const initialGuideSlug = window.location.pathname.startsWith('/guides/') ? decodeURIComponent(window.location.pathname.split('/').filter(Boolean).at(-1)) : null;
+  const currentPath = getAppPath();
+  const initialGuideSlug = currentPath.startsWith('/guides/') ? decodeURIComponent(currentPath.split('/').filter(Boolean).at(-1)) : null;
   const pageForPath = { '/': 'home', '/about': 'about', '/contact': 'contact', '/privacy': 'privacy', '/terms': 'terms', '/guides': 'guides', '/calculators': 'calculators', '/compare': 'compare', '/dashboard': 'dashboard', '/history': 'history', '/favorites': 'favorites' };
-  const calculatorMatch = window.location.pathname.match(/^\/calculator\/([^/]+)\/?$/);
-  const [page, setPage] = useState(initialGuideSlug ? 'guide' : calculatorMatch ? 'calculator' : pageForPath[window.location.pathname] || 'home'); // home | calculators | calculator | compare | dashboard | history | favorites | guides | guide | about | contact | privacy | terms
+  const calculatorMatch = currentPath.match(/^\/calculator\/([^/]+)\/?$/);
+  const [page, setPage] = useState(initialGuideSlug ? 'guide' : calculatorMatch ? 'calculator' : pageForPath[currentPath] || 'home'); // home | calculators | calculator | compare | dashboard | history | favorites | guides | guide | about | contact | privacy | terms
   const [activeGuideSlug, setActiveGuideSlug] = useState(initialGuideSlug);
   const [guideBookmarks, setGuideBookmarks] = useState(() => loadStoredJSON('finwise_guide_bookmarks', 'emiwise_guide_bookmarks', []));
   const [activeCalcId, setActiveCalcId] = useState(calculatorMatch ? decodeURIComponent(calculatorMatch[1]) : 'emi');
@@ -2024,11 +2034,12 @@ export default function App() {
   }, [page]);
   useEffect(() => {
     const handlePopState = () => {
-      const match = window.location.pathname.match(/^\/guides\/([^/]+)\/?$/);
-      const calcMatch = window.location.pathname.match(/^\/calculator\/([^/]+)\/?$/);
+      const path = getAppPath();
+      const match = path.match(/^\/guides\/([^/]+)\/?$/);
+      const calcMatch = path.match(/^\/calculator\/([^/]+)\/?$/);
       if (match) { setActiveGuideSlug(decodeURIComponent(match[1])); setPage('guide'); }
       else if (calcMatch) { setActiveGuideSlug(null); setActiveCalcId(decodeURIComponent(calcMatch[1])); setPage('calculator'); }
-      else { setActiveGuideSlug(null); setPage(pageForPath[window.location.pathname] || 'home'); }
+      else { setActiveGuideSlug(null); setPage(pageForPath[path] || 'home'); }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -2052,7 +2063,7 @@ export default function App() {
 
   const navigatePage = (target) => {
     const path = target === 'home' ? '/' : `/${target}`;
-    window.history.pushState({ FINWisePage: target }, '', path);
+    window.history.pushState({ FINWisePage: target }, '', withAppBase(path));
     setActiveGuideSlug(null);
     setPage(target);
     setDrawerOpen(false);
@@ -2063,20 +2074,20 @@ export default function App() {
     if (id === 'compare') { navigatePage('compare'); return; }
     setActiveCalcId(id);
     setInitialInputs(inputs);
-    window.history.pushState({ FINWiseCalculator: id }, '', `/calculator/${id}`);
+    window.history.pushState({ FINWiseCalculator: id }, '', withAppBase(`/calculator/${id}`));
     setPage('calculator');
     setDrawerOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openGuide = (slug) => {
-    window.history.pushState({ FINWiseGuide: slug }, '', `/guides/${slug}`);
+    window.history.pushState({ FINWiseGuide: slug }, '', withAppBase(`/guides/${slug}`));
     setActiveGuideSlug(slug);
     setPage('guide');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const backToGuides = () => {
-    window.history.pushState({ FINWisePage: 'guides' }, '', '/guides');
+    window.history.pushState({ FINWisePage: 'guides' }, '', withAppBase('/guides'));
     setActiveGuideSlug(null);
     setPage('guides');
     window.scrollTo({ top: 0, behavior: 'smooth' });

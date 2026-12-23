@@ -4,7 +4,7 @@
   "description": "FINWise financial calculators and educational planning tools",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/copy-pages-fallback.mjs",
     "preview": "vite preview",
     "test": "vitest run"
   },
@@ -19,7 +19,7 @@
   "bugs": {
     "url": "https://github.com/A-Thiyagarajan/FINWise/issues"
   },
-  "homepage": "https://github.com/A-Thiyagarajan/FINWise#readme",
+  "homepage": "https://a-thiyagarajan.github.io/FINWise/",
   "dependencies": {
     "fflate": "^0.8.4",
     "jspdf": "^4.2.1",

@@ -1,4 +1,4 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-export default defineConfig({ plugins: [react(), tailwindcss()], test: { environment: 'jsdom', setupFiles: './src/testSetup.js' } });
+export default defineConfig({ base: '/FINWise/', plugins: [react(), tailwindcss()], test: { environment: 'jsdom', setupFiles: './src/testSetup.js' } });
